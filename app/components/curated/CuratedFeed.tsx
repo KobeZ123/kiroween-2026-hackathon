@@ -164,7 +164,7 @@ export function CuratedFeed({ onOpenArticle }: CuratedFeedProps) {
     <div className="flex flex-col h-full">
       {/* Header */}
       <div
-        className="px-4 py-2 border-b flex items-center justify-between"
+        className="px-6 py-3 border-b flex items-center justify-between"
         style={{ borderColor: "var(--color-border)" }}
       >
         <span

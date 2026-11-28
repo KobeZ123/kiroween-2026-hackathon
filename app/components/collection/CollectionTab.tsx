@@ -160,7 +160,7 @@ export function CollectionTab({ onOpenArticle }: CollectionTabProps) {
     <div className="flex flex-col h-full">
       {/* Filter sub-tabs */}
       <div
-        className="flex items-center gap-1 px-4 py-2 border-b"
+        className="flex items-center gap-2 px-6 py-3 border-b"
         style={{ borderColor: "var(--color-border)" }}
         role="tablist"
         aria-label="Collection filter"
@@ -174,7 +174,7 @@ export function CollectionTab({ onOpenArticle }: CollectionTabProps) {
                 setFilter(f.id);
                 setFilterCursorIdx(i);
               }}
-              className="text-xs px-2 py-0.5 border tracking-wider"
+              className="text-xs px-3 py-1 border tracking-wider"
               role="tab"
               aria-selected={isActive}
               style={{
@@ -223,11 +223,11 @@ export function CollectionTab({ onOpenArticle }: CollectionTabProps) {
               <div
                 key={item.collection.id}
                 data-collection-row={i}
-                className="flex items-start gap-3 px-4 py-3 border-b cursor-pointer"
+                className="flex items-start gap-4 px-6 py-4 border-b cursor-pointer"
                 style={{
                   borderColor: "var(--color-border)",
                   backgroundColor: isCursor ? "var(--color-bg-selected)" : "transparent",
-                  boxShadow: isCursor ? "inset 2px 0 0 var(--color-primary)" : "none",
+                  boxShadow: isCursor ? "inset 3px 0 0 var(--color-primary)" : "none",
                 }}
                 onClick={() => {
                   setCursorIdx(i);
@@ -264,7 +264,7 @@ export function CollectionTab({ onOpenArticle }: CollectionTabProps) {
                   </div>
 
                   {/* Meta */}
-                  <div className="flex items-center gap-2 mt-1 flex-wrap text-xs">
+                  <div className="flex items-center gap-2 mt-2 flex-wrap text-xs">
                     {item.feed?.title && (
                       <span style={{ color: "var(--color-dim)" }}>
                         {item.feed.title}

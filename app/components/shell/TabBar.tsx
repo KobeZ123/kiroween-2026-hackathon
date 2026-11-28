@@ -26,7 +26,7 @@ export function TabBar() {
 
   return (
     <div
-      className="flex items-center gap-1 px-4 py-2 border-b"
+      className="flex items-center gap-2 px-6 py-3 border-b"
       style={{ borderColor: "var(--color-border)" }}
     >
       {TABS.map((tab) => {
@@ -35,7 +35,7 @@ export function TabBar() {
           <button
             key={tab.id}
             onClick={() => handleTabClick(tab.id)}
-            className="px-3 py-1 text-xs tracking-widest font-mono border transition-colors"
+            className="px-4 py-1.5 text-xs tracking-widest font-mono border transition-colors"
             style={{
               borderColor: isActive ? "var(--color-primary)" : "var(--color-border)",
               backgroundColor: isActive ? "var(--color-bg-selected)" : "transparent",

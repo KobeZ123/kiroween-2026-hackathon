@@ -214,10 +214,10 @@ export function SubscriptionsTab() {
     <div className="flex flex-col h-full">
       {/* Search bar */}
       <div
-        className="px-4 py-2 border-b"
+        className="px-6 py-3 border-b"
         style={{ borderColor: "var(--color-border)" }}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <span style={{ color: "var(--color-dim)" }} className="text-xs tracking-wider shrink-0">
             SEARCH:
           </span>
@@ -240,10 +240,10 @@ export function SubscriptionsTab() {
 
       {/* Custom URL bar */}
       <div
-        className="px-4 py-2 border-b"
+        className="px-6 py-3 border-b"
         style={{ borderColor: "var(--color-border)" }}
       >
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-3 flex-wrap">
           <span style={{ color: "var(--color-dim)" }} className="text-xs tracking-wider shrink-0">
             CUSTOM URL:
           </span>
@@ -286,7 +286,7 @@ export function SubscriptionsTab() {
           {customStatus?.startsWith("✓") && (
             <button
               onClick={subscribeCustomUrl}
-              className="text-xs px-2 py-0.5 border tracking-wider"
+              className="text-xs px-3 py-1 border tracking-wider"
               style={{
                 borderColor: "var(--color-primary)",
                 color: "var(--color-primary)",
@@ -301,7 +301,7 @@ export function SubscriptionsTab() {
       {/* Status message */}
       {statusMessage && (
         <div
-          className="px-4 py-1 text-xs tracking-wider"
+          className="px-6 py-2 text-xs tracking-wider"
           style={{ color: "var(--color-dim)" }}
         >
           {statusMessage}
@@ -311,11 +311,11 @@ export function SubscriptionsTab() {
       {/* Feed detail overlay */}
       {detail && (
         <div
-          className="flex-1 overflow-y-auto px-4 py-4"
+          className="flex-1 overflow-y-auto px-6 py-6"
           role="region"
           aria-label="Feed details"
         >
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-6">
             <span
               className="text-sm font-bold tracking-wider glow"
               style={{ color: "var(--color-primary)" }}
@@ -330,7 +330,7 @@ export function SubscriptionsTab() {
               ESC BACK
             </button>
           </div>
-          <div className="flex flex-col gap-2 text-sm">
+          <div className="flex flex-col gap-3 text-sm">
             <div style={{ color: "var(--color-dim)" }}>
               <span className="tracking-wider text-xs">CATEGORY: </span>
               <span style={{ color: "var(--color-primary)" }}>
@@ -387,13 +387,13 @@ export function SubscriptionsTab() {
             return (
               <div
                 key={result.entry.id}
-                className="flex items-center gap-3 px-4 py-3 border-b cursor-pointer"
+                className="flex items-center gap-4 px-6 py-4 border-b cursor-pointer"
                 style={{
                   borderColor: "var(--color-border)",
                   backgroundColor: isCursor
                     ? "var(--color-bg-selected)"
                     : "transparent",
-                  boxShadow: isCursor ? "inset 2px 0 0 var(--color-primary)" : "none",
+                  boxShadow: isCursor ? "inset 3px 0 0 var(--color-primary)" : "none",
                 }}
                 onClick={() => {
                   setCursorIdx(i);

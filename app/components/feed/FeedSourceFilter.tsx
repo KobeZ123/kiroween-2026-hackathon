@@ -19,7 +19,7 @@ export function FeedSourceFilter({
 
   return (
     <div
-      className="flex items-center gap-2 px-4 py-2 border-b overflow-x-auto"
+      className="flex items-center gap-3 px-6 py-3 border-b overflow-x-auto"
       style={{ borderColor: "var(--color-border)" }}
       role="toolbar"
       aria-label="Filter by feed source"
@@ -37,7 +37,7 @@ export function FeedSourceFilter({
           <button
             key={feed.id}
             onClick={() => onToggle(feed.id)}
-            className="text-xs px-2 py-0.5 border shrink-0 tracking-wider transition-colors"
+            className="text-xs px-3 py-1 border shrink-0 tracking-wider transition-colors"
             style={{
               borderColor: isCursor
                 ? "var(--color-primary)"

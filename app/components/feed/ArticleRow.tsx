@@ -34,20 +34,20 @@ export function ArticleRow({
 
   return (
     <div
-      className="px-4 py-3 border-b cursor-pointer transition-colors"
+      className="px-6 py-3 border-b cursor-pointer transition-colors"
       style={{
         borderColor: "var(--color-border)",
         backgroundColor: isCursor
           ? "var(--color-bg-selected)"
           : "transparent",
-        boxShadow: isCursor ? "inset 2px 0 0 var(--color-primary)" : "none",
+        boxShadow: isCursor ? "inset 3px 0 0 var(--color-primary)" : "none",
         opacity: isRead ? 0.5 : 1,
       }}
       onClick={onClick}
       role="option"
       aria-selected={isCursor}
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-4">
         {/* Row number */}
         <span
           className="text-sm shrink-0 mt-0.5 w-6"
@@ -67,7 +67,7 @@ export function ArticleRow({
             </span>
             {isExploration && (
               <span
-                className="text-xs px-1 border shrink-0"
+                className="text-xs px-1.5 py-0.5 border shrink-0"
                 style={{
                   color: "var(--color-dim)",
                   borderColor: "var(--color-border)",
@@ -79,7 +79,7 @@ export function ArticleRow({
           </div>
 
           {/* Meta row */}
-          <div className="flex items-center gap-2 mt-1 flex-wrap">
+          <div className="flex items-center gap-2 mt-2 flex-wrap">
             {feed?.category && (
               <span
                 className="text-xs tracking-wider"
@@ -129,7 +129,7 @@ export function ArticleRow({
           {/* Reason string (Curated tab) */}
           {reason && (
             <div
-              className="text-xs mt-1 italic"
+              className="text-xs mt-2 italic"
               style={{ color: "var(--color-dim)" }}
             >
               → {reason}

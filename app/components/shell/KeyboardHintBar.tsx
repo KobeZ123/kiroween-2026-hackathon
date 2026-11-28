@@ -26,11 +26,11 @@ export function KeyboardHintBar({ override, pageInfo }: KeyboardHintBarProps) {
 
   return (
     <div
-      className="flex items-center justify-between px-4 py-2 border-t text-xs tracking-wider"
+      className="flex items-center justify-between px-6 py-3 border-t text-xs tracking-wider"
       style={{
         borderColor: "var(--color-border)",
         color: "var(--color-dim)",
-        minHeight: "2.25rem",
+        minHeight: "2.75rem",
       }}
     >
       <span className="truncate">{hint}</span>

@@ -191,7 +191,7 @@ export function ContentPage({
     >
       {/* Header */}
       <div
-        className="flex items-center justify-between px-4 py-2 border-b shrink-0"
+        className="flex items-center justify-between px-6 py-3 border-b shrink-0"
         style={{ borderColor: "var(--color-border)" }}
       >
         <span
@@ -268,7 +268,7 @@ export function ContentPage({
 
       {/* Keyboard hints */}
       <div
-        className="flex items-center justify-between px-4 py-2 border-t text-xs tracking-wider shrink-0"
+        className="flex items-center justify-between px-6 py-3 border-t text-xs tracking-wider shrink-0"
         style={{ borderColor: "var(--color-border)", color: "var(--color-dim)" }}
       >
         <span>↑/↓ SCROLL  ·  N NEXT  ·  ESC EXIT  ·  B BOOKMARK  ·  L MORE  ·  X LESS  ·  O OPEN  ·  S SAVE</span>
