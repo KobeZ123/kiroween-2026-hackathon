@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 
 interface StatusBarProps {
   systemMessage?: string;
+  onOpenSettings?: () => void;
 }
 
-export function StatusBar({ systemMessage }: StatusBarProps) {
+export function StatusBar({ systemMessage, onOpenSettings }: StatusBarProps) {
   const [time, setTime] = useState("");
 
   useEffect(() => {
@@ -45,8 +46,8 @@ export function StatusBar({ systemMessage }: StatusBarProps) {
         </span>
       )}
 
-      {/* Right: status + clock */}
-      <div className="flex items-center gap-4">
+      {/* Right: status + settings + clock */}
+      <div className="flex items-center gap-5">
         <span
           className="text-xs tracking-wider"
           style={{ color: "var(--color-dim)" }}
@@ -56,6 +57,16 @@ export function StatusBar({ systemMessage }: StatusBarProps) {
             _
           </span>
         </span>
+        {onOpenSettings && (
+          <button
+            onClick={onOpenSettings}
+            className="text-xs tracking-wider border px-3 py-1"
+            style={{ borderColor: "var(--color-border)", color: "var(--color-dim)" }}
+            aria-label="Open settings"
+          >
+            ? SETTINGS
+          </button>
+        )}
         <span
           className="text-xs font-mono"
           style={{ color: "var(--color-dim)" }}

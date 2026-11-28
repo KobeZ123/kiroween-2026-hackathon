@@ -9,7 +9,6 @@ import {
 } from "@/lib/db";
 import type { Feed, FeedDirectoryEntry } from "@/lib/db";
 import { getFeedIngestionService } from "@/lib/services/FeedIngestionService";
-import { KeyboardHintBar } from "@/components/shell/KeyboardHintBar";
 
 type SearchResult = {
   entry: FeedDirectoryEntry;
@@ -298,13 +297,13 @@ export function SubscriptionsTab() {
         </div>
       </div>
 
-      {/* Status message */}
-      {statusMessage && (
+      {/* Status message / selection count */}
+      {(statusMessage || selected.size > 0) && (
         <div
           className="px-6 py-2 text-xs tracking-wider"
           style={{ color: "var(--color-dim)" }}
         >
-          {statusMessage}
+          {statusMessage ?? `${selected.size} SELECTED — PRESS U TO UNSUBSCRIBE`}
         </div>
       )}
 
@@ -441,14 +440,6 @@ export function SubscriptionsTab() {
           })}
         </div>
       )}
-
-      <KeyboardHintBar
-        override={
-          selected.size > 0
-            ? `J/K NAVIGATE  ·  SPACE SELECT  ·  ENTER DETAILS  ·  U UNSUBSCRIBE (${selected.size} selected)`
-            : "J/K NAVIGATE  ·  SPACE SUBSCRIBE/SELECT  ·  ENTER DETAILS  ·  U UNSUBSCRIBE"
-        }
-      />
     </div>
   );
 }

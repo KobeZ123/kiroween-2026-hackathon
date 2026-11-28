@@ -5,7 +5,6 @@ import { useFocus } from "@/lib/contexts/FocusContext";
 import { useKeyboard } from "@/lib/hooks/useKeyboard";
 import { ArticleRepo, CollectionRepo, FeedRepo } from "@/lib/db";
 import type { Article, Collection, Feed, CollectionType } from "@/lib/db";
-import { KeyboardHintBar } from "@/components/shell/KeyboardHintBar";
 
 type FilterType = "all" | CollectionType;
 
@@ -287,10 +286,6 @@ export function CollectionTab({ onOpenArticle }: CollectionTabProps) {
           })}
         </div>
       )}
-
-      <KeyboardHintBar
-        override="J/K NAVIGATE  ·  ENTER READ  ·  ←/→ FILTER  ·  1-4 TABS"
-      />
     </div>
   );
 }

@@ -232,7 +232,7 @@ export function ContentPage({
         ref={scrollRef}
         onScroll={handleScroll}
         className="flex-1 overflow-y-auto px-6 py-6"
-        style={{ maxWidth: "72ch", margin: "0 auto", width: "100%" }}
+        style={{ maxWidth: "var(--reading-width, 72ch)", margin: "0 auto", width: "100%" }}
       >
         {/* Title */}
         <h1
@@ -260,8 +260,8 @@ export function ContentPage({
 
         {/* Article body */}
         <div
-          className="prose-terminal text-sm leading-relaxed"
-          style={{ color: "var(--color-primary)" }}
+          className="prose-terminal text-sm"
+          style={{ color: "var(--color-primary)", lineHeight: "var(--line-height-base)" }}
           dangerouslySetInnerHTML={{
             __html: article.content || article.summary,
           }}

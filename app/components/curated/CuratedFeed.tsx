@@ -8,7 +8,6 @@ import type { Article, Feed, CuratedCacheEntry } from "@/lib/db";
 import { getDb } from "@/lib/db/db";
 import { getRecommendationEngine } from "@/lib/recommendation/RecommendationEngine";
 import { ArticleRow } from "@/components/feed/ArticleRow";
-import { KeyboardHintBar } from "@/components/shell/KeyboardHintBar";
 
 interface CuratedItem {
   entry: CuratedCacheEntry;
@@ -203,10 +202,6 @@ export function CuratedFeed({ onOpenArticle }: CuratedFeedProps) {
           </div>
         ))}
       </div>
-
-      <KeyboardHintBar
-        override="J/K NAVIGATE  ·  ENTER READ  ·  R REFRESH  ·  1-4 TABS"
-      />
     </div>
   );
 }

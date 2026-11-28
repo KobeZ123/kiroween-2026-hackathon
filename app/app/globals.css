@@ -12,7 +12,8 @@
   --color-bg-selected:  #0f2e0f;
   --color-bg-hover:     #0a200a;
 
-  --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+  --font-mono: var(--font-ibm-plex-mono), 'IBM Plex Mono', 'Courier New', monospace;
+  --reading-width: 72ch;
   --font-size-base: 14px;
   --line-height-base: 1.6;
 
@@ -147,3 +148,10 @@ body::after {
 .bg-terminal   { background-color: var(--color-bg); }
 .bg-selected   { background-color: var(--color-bg-selected); }
 .border-terminal { border-color: var(--color-border); }
+
+/* ─────────────────────────────────────────────────────────────
+   Appearance settings hooks (see lib/settings/appearance.ts)
+   ───────────────────────────────────────────────────────────── */
+html[data-scanlines="off"] body::after {
+  display: none;
+}

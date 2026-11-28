@@ -14,6 +14,7 @@ import { SubscriptionsTab } from "@/components/subscriptions/SubscriptionsTab";
 import { CollectionTab } from "@/components/collection/CollectionTab";
 import { ContentPage } from "@/components/reader/ContentPage";
 import { SettingsPanel } from "@/components/settings/SettingsPanel";
+import { applyAppearance, loadAppearance } from "@/lib/settings/appearance";
 import { getFeedIngestionService } from "@/lib/services/FeedIngestionService";
 import { getSignalProcessor } from "@/lib/recommendation/SignalProcessor";
 import { UserProfileRepo, seedFeedDirectory, initializeUserProfile } from "@/lib/db";
@@ -32,6 +33,11 @@ function ShellContent() {
   const [bootChecked, setBootChecked] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [openArticle, setOpenArticle] = useState<OpenArticleState | null>(null);
+
+  // Apply saved appearance settings (theme, font size, etc.) on load
+  useEffect(() => {
+    applyAppearance(loadAppearance());
+  }, []);
 
   // First-run detection
   useEffect(() => {
@@ -187,7 +193,13 @@ function ShellContent() {
         />
       )}
 
-      <StatusBar systemMessage={systemMessage} />
+      <StatusBar
+        systemMessage={systemMessage}
+        onOpenSettings={() => {
+          setShowSettings(true);
+          setFocusContext("SETTINGS");
+        }}
+      />
       <TabBar />
 
       <main className="flex-1 overflow-hidden relative" role="main">

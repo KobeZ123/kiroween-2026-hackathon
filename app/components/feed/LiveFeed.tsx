@@ -8,7 +8,6 @@ import { ArticleRepo, FeedRepo } from "@/lib/db";
 import type { Feed } from "@/lib/db";
 import { FeedSourceFilter } from "./FeedSourceFilter";
 import { ArticleRow } from "./ArticleRow";
-import { KeyboardHintBar } from "@/components/shell/KeyboardHintBar";
 
 const PAGE_SIZE = 20;
 
@@ -198,7 +197,7 @@ export function LiveFeed({ onOpenArticle }: LiveFeedProps) {
       >
         {/* Inbox header */}
         <div
-          className="px-6 py-3 border-b"
+          className="px-6 py-3 border-b flex items-center justify-between"
           style={{ borderColor: "var(--color-border)" }}
         >
           <span
@@ -206,6 +205,12 @@ export function LiveFeed({ onOpenArticle }: LiveFeedProps) {
             style={{ color: "var(--color-dim)" }}
           >
             [{String(page * PAGE_SIZE + 1).padStart(2, "0")}] FEED — {articles.length} ARTICLES
+          </span>
+          <span
+            className="text-xs tracking-widest"
+            style={{ color: "var(--color-primary)" }}
+          >
+            PAGE {page + 1}/{pageCount}
           </span>
         </div>
 
@@ -221,11 +226,6 @@ export function LiveFeed({ onOpenArticle }: LiveFeedProps) {
           </div>
         ))}
       </div>
-
-      {/* Bottom hint bar with page info */}
-      <KeyboardHintBar
-        pageInfo={`PAGE ${page + 1}/${pageCount}`}
-      />
     </div>
   );
 }
