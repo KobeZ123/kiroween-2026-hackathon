@@ -20,13 +20,15 @@ export function KeyboardHintBar() {
   return (
     <div
       className="flex items-center px-6 py-3 border-t text-xs tracking-wider"
+      role="note"
+      aria-label="Keyboard shortcuts"
       style={{
         borderColor: "var(--color-border)",
         color: "var(--color-dim)",
         minHeight: "2.75rem",
       }}
     >
-      <span className="truncate">{hint}</span>
+      <span className="whitespace-normal break-words">{hint}</span>
     </div>
   );
 }
