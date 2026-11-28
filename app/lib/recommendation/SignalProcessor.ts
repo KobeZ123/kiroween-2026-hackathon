@@ -1,5 +1,6 @@
 import { ArticleRepo, FeedRepo, CollectionRepo } from "@/lib/db";
 import { UserInterestProfile } from "./UserInterestProfile";
+import { UserProfileRepo } from "@/lib/db";
 
 /**
  * Processes explicit and implicit signals and updates the user interest profile.
@@ -10,6 +11,7 @@ export class SignalProcessor {
   private feedRepo = new FeedRepo();
   private collectionRepo = new CollectionRepo();
   private profile = new UserInterestProfile();
+  private profileRepo = new UserProfileRepo();
 
   private async getArticleTopicAndEmbedding(
     articleId: string
@@ -51,18 +53,21 @@ export class SignalProcessor {
     if (!data) return;
     await this.collectionRepo.add(articleId, "bookmark");
     await this.profile.updateVector(data.topicKey, data.embedding, +0.6);
+    await this.profileRepo.addExplicitSignal({ articleId, type: "bookmark", timestamp: Date.now() });
   }
 
   async onMoreLike(articleId: string): Promise<void> {
     const data = await this.getArticleTopicAndEmbedding(articleId);
     if (!data) return;
     await this.profile.updateVector(data.topicKey, data.embedding, +1.5);
+    await this.profileRepo.addExplicitSignal({ articleId, type: "more_like", timestamp: Date.now() });
   }
 
   async onLessLike(articleId: string): Promise<void> {
     const data = await this.getArticleTopicAndEmbedding(articleId);
     if (!data) return;
     await this.profile.updateVector(data.topicKey, data.embedding, -1.5);
+    await this.profileRepo.addExplicitSignal({ articleId, type: "less_like", timestamp: Date.now() });
   }
 }
 

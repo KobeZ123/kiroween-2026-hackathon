@@ -17,6 +17,8 @@ export function useLiveArticles({ feedFilter }: LiveArticlesOptions = {}) {
   const articleRepo = new ArticleRepo();
   const feedRepo = new FeedRepo();
 
+  const filterKey = feedFilter?.join(",") ?? "";
+
   const refresh = useCallback(async () => {
     const [allArticles, subscribedFeeds] = await Promise.all([
       articleRepo.getAll(feedFilter && feedFilter.length > 0 ? feedFilter : undefined),
@@ -27,7 +29,7 @@ export function useLiveArticles({ feedFilter }: LiveArticlesOptions = {}) {
     setArticles(allArticles.filter((a) => subscribedIds.has(a.feedId)));
     setFeeds(subscribedFeeds);
     setIsLoading(false);
-  }, [feedFilter?.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [filterKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     refresh();

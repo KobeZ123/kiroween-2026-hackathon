@@ -1,4 +1,6 @@
 import { lookup } from "node:dns/promises";
+import { lookup as lookupCb } from "node:dns";
+import { Agent, fetch as undiciFetch } from "undici";
 import { isIP } from "node:net";
 
 export const MAX_BYTES = 2 * 1024 * 1024; // 2 MB
@@ -76,6 +78,28 @@ export async function assertPublicUrl(raw: string): Promise<URL> {
   return url;
 }
 
+/**
+ * The address validated here is the one the socket connects to. This closes
+ * the gap where a hostile DNS server answers differently for a pre-check and
+ * for the real connection (DNS rebinding).
+ */
+const pinnedAgent = new Agent({
+  connect: {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    lookup: ((hostname: string, options: any, cb: any) => {
+      lookupCb(hostname, { ...options, all: true }, (err, addrs) => {
+        if (err) return cb(err);
+        const list = addrs as unknown as { address: string; family: number }[];
+        if (list.length === 0 || list.some((a) => isPrivateIp(a.address))) {
+          return cb(new SafeFetchError("Host is not allowed"));
+        }
+        if (options?.all) return cb(null, list);
+        cb(null, list[0].address, list[0].family);
+      });
+    }) as never,
+  },
+});
+
 async function readCapped(res: Response): Promise<string> {
   const declared = Number(res.headers.get("content-length") ?? 0);
   if (declared > MAX_BYTES) throw new SafeFetchError("Feed is too large", 413);
@@ -104,8 +128,10 @@ export async function safeFetchText(raw: string): Promise<string> {
   let current = raw;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     const url = await assertPublicUrl(current);
-    const res = await fetch(url, {
+    const res = await (undiciFetch as unknown as typeof fetch)(url, {
       redirect: "manual",
+      // @ts-expect-error undici-specific option
+      dispatcher: pinnedAgent,
       signal: AbortSignal.timeout(TIMEOUT_MS),
       headers: {
         "user-agent": "READER.EXE/1.0 (+rss reader)",
