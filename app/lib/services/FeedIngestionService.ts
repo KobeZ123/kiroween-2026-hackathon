@@ -196,6 +196,9 @@ export class FeedIngestionService {
         await this.feedRepo.create(feed);
       }
       await this.fetchAndIngest(feed.id);
+      // Stamp the attempt even if the fetch failed, so one dead feed cannot
+      // stay first in the rotation forever.
+      await this.feedRepo.updateLastFetched(feed.id);
     }
   }
 }
