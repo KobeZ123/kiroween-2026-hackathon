@@ -136,3 +136,21 @@ export function explain(
   }
   return isFromSubscription ? "From a source you follow" : "Recommended for you";
 }
+
+/**
+ * Per-feed score nudge from explicit signals: +0.04 per bookmark / "more like",
+ * -0.04 per "less like", clamped to +/-0.15.
+ */
+export function sourceBoosts(
+  signals: { articleId: string; type: "more_like" | "less_like" | "bookmark" }[],
+  feedOfArticle: Map<string, string>
+): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const s of signals) {
+    const feed = feedOfArticle.get(s.articleId);
+    if (!feed) continue;
+    const d = s.type === "less_like" ? -0.04 : 0.04;
+    out.set(feed, Math.max(-0.15, Math.min(0.15, (out.get(feed) ?? 0) + d)));
+  }
+  return out;
+}

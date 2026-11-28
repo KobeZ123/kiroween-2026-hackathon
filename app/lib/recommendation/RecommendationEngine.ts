@@ -11,6 +11,7 @@ import {
   mulberry32,
   sampleExploration,
   scoreArticle,
+  sourceBoosts,
   type Scored,
 } from "./ranking";
 import { UserInterestProfile } from "./UserInterestProfile";
@@ -42,12 +43,20 @@ export class RecommendationEngine {
 
     const subscribedFeedIds = new Set(subscribedFeeds.map((f) => f.id));
 
+    const signalArticles = await Promise.all(
+      (profile.explicitSignals ?? []).map((s) => this.articleRepo.getById(s.articleId))
+    );
+    const feedOfArticle = new Map<string, string>();
+    for (const a of signalArticles) if (a) feedOfArticle.set(a.id, a.feedId);
+    const boosts = sourceBoosts(profile.explicitSignals ?? [], feedOfArticle);
+
     const scored: Scored<Article>[] = candidates
       .filter((a) => a.embedding !== null)
       .map((article) => {
         const { score, topTopic, topSimilarity } = scoreArticle(
           article,
-          topicVectors
+          topicVectors,
+          boosts.get(article.feedId) ?? 0
         );
         return {
           article,

@@ -49,7 +49,7 @@ export function ContentPage({
   }
 
   const scrollRef = useRef<HTMLDivElement>(null);
-  const openedAtRef = useRef<number>(Date.now());
+  const openedAtRef = useRef<number>(0);
   const fired50Ref = useRef(false);
   const fired80Ref = useRef(false);
   const articleRepo = new ArticleRepo();
