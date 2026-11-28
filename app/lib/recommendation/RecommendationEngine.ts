@@ -1,7 +1,6 @@
 import {
   ArticleRepo,
   FeedRepo,
-  FeedDirectoryRepo,
   UserProfileRepo,
 } from "@/lib/db";
 import type { Article, CuratedCacheEntry } from "@/lib/db";
@@ -19,7 +18,6 @@ import { UserInterestProfile } from "./UserInterestProfile";
 export class RecommendationEngine {
   private articleRepo = new ArticleRepo();
   private feedRepo = new FeedRepo();
-  private directoryRepo = new FeedDirectoryRepo();
   private profileRepo = new UserProfileRepo();
   private interestProfile = new UserInterestProfile();
 
@@ -34,17 +32,15 @@ export class RecommendationEngine {
    */
   async run(): Promise<number> {
     await this.interestProfile.seedFromArticles();
-    const [candidates, topicVectors, profile, subscribedFeeds, directory] =
+    const [candidates, topicVectors, profile, subscribedFeeds] =
       await Promise.all([
         this.getCandidates(),
         this.interestProfile.getVectors(),
         this.profileRepo.getOrCreate(),
         this.feedRepo.getSubscribed(),
-        this.directoryRepo.getAll(),
       ]);
 
     const subscribedFeedIds = new Set(subscribedFeeds.map((f) => f.id));
-    const subscribedFeedUrls = new Set(subscribedFeeds.map((f) => f.url));
 
     const scored: Scored<Article>[] = candidates
       .filter((a) => a.embedding !== null)
