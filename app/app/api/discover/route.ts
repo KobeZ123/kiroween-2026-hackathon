@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import Parser from "rss-parser";
+import { safeFetchText, SafeFetchError } from "@/lib/net/safeFetch";
 
 const parser = new Parser();
 
@@ -39,7 +40,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const feed = await parser.parseURL(feedUrl);
+    const feed = await parser.parseString(await safeFetchText(feedUrl));
 
     if (!feed.title && (!feed.items || feed.items.length === 0)) {
       return NextResponse.json(
@@ -59,6 +60,12 @@ export async function GET(request: NextRequest) {
       category: null,
     } satisfies DiscoverResult);
   } catch (err) {
+    if (err instanceof SafeFetchError) {
+      return NextResponse.json(
+        { valid: false, error: err.message } satisfies DiscoverError,
+        { status: err.status }
+      );
+    }
     const message =
       err instanceof Error ? err.message : "Failed to fetch or parse the feed";
     return NextResponse.json(
