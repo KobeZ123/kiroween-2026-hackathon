@@ -55,3 +55,11 @@ export function recencyDecay(
   const hours = (now - publishedAt) / (1000 * 60 * 60);
   return Math.exp(-lambda * hours);
 }
+
+/** Mean of equal-length vectors, normalized. Returns null for an empty input. */
+export function centroid(vectors: number[][]): number[] | null {
+  if (vectors.length === 0) return null;
+  const sum = new Array<number>(vectors[0].length).fill(0);
+  for (const v of vectors) for (let i = 0; i < sum.length; i++) sum[i] += v[i] ?? 0;
+  return normalize(sum);
+}

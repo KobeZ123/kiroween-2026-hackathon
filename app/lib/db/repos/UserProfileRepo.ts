@@ -63,6 +63,7 @@ export class UserProfileRepo {
       interestVectors: {},
       topicWeights: {},
       explicitSignals: [],
+      seedTopics: [],
       updatedAt: Date.now(),
     });
   }
