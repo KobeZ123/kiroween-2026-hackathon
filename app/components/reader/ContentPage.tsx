@@ -181,6 +181,16 @@ export function ContentPage({
 
   const articleNum = String(listIndex + 1).padStart(3, "0");
 
+  // Detect whether the feed gave us a full article or just a snippet.
+  // A rough heuristic: strip HTML tags and count words. Anything under
+  // 150 words is almost certainly a publisher-truncated summary.
+  const plainText = (article.content || article.summary || "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const wordCount = plainText.split(" ").filter(Boolean).length;
+  const isSnippet = wordCount < 150;
+
   return (
     <div
       className="fixed inset-0 z-50 flex flex-col"
@@ -256,6 +266,38 @@ export function ContentPage({
             __html: article.content || article.summary,
           }}
         />
+
+        {/* Snippet notice — shown when the feed only provides a summary */}
+        {isSnippet && (
+          <div
+            className="mt-8 border p-4 text-sm"
+            style={{ borderColor: "var(--color-border)" }}
+          >
+            <div
+              className="text-xs tracking-widest mb-2"
+              style={{ color: "var(--color-dim)" }}
+            >
+              [ PUBLISHER SUMMARY ONLY ]
+            </div>
+            <p className="text-xs mb-4" style={{ color: "var(--color-dim)" }}>
+              This feed only distributes a short excerpt. The full article is on
+              the publisher&apos;s site.
+            </p>
+            <button
+              onClick={() =>
+                article.url &&
+                window.open(article.url, "_blank", "noopener,noreferrer")
+              }
+              className="text-xs tracking-widest border px-4 py-2 glow"
+              style={{
+                borderColor: "var(--color-primary)",
+                color: "var(--color-primary)",
+              }}
+            >
+              O — OPEN FULL ARTICLE IN BROWSER
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Progress bar */}
@@ -268,7 +310,11 @@ export function ContentPage({
         className="flex items-center justify-between px-6 py-3 border-t text-xs tracking-wider shrink-0"
         style={{ borderColor: "var(--color-border)", color: "var(--color-dim)" }}
       >
-        <span>↑/↓ SCROLL  ·  N NEXT  ·  ESC EXIT  ·  B BOOKMARK  ·  L MORE  ·  X LESS  ·  O OPEN  ·  S SAVE</span>
+        <span>
+          {isSnippet
+            ? "O OPEN IN BROWSER  ·  N NEXT  ·  ESC EXIT  ·  B BOOKMARK  ·  S SAVE"
+            : "↑/↓ SCROLL  ·  N NEXT  ·  ESC EXIT  ·  B BOOKMARK  ·  L MORE  ·  X LESS  ·  O OPEN  ·  S SAVE"}
+        </span>
       </div>
     </div>
   );
