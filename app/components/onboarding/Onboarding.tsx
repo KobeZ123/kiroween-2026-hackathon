@@ -94,9 +94,11 @@ export function Onboarding({ onDone }: OnboardingProps) {
 
   // Latest-state ref so the single window listener never goes stale
   const stateRef = useRef({ step, cursor, listLength, topics, sourceList });
-  stateRef.current = { step, cursor, listLength, topics, sourceList };
   const actionsRef = useRef({ goToSources, finish, toggle });
-  actionsRef.current = { goToSources, finish, toggle };
+  useEffect(() => {
+    stateRef.current = { step, cursor, listLength, topics, sourceList };
+    actionsRef.current = { goToSources, finish, toggle };
+  });
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
