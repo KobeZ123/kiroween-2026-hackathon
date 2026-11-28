@@ -47,7 +47,11 @@ export function momentumUpdate(
 }
 
 /** Recency decay: e^(-λ × hours) where λ ≈ 0.01 */
-export function recencyDecay(publishedAt: number, lambda = 0.01): number {
-  const hours = (Date.now() - publishedAt) / (1000 * 60 * 60);
+export function recencyDecay(
+  publishedAt: number,
+  lambda = 0.01,
+  now = Date.now()
+): number {
+  const hours = (now - publishedAt) / (1000 * 60 * 60);
   return Math.exp(-lambda * hours);
 }

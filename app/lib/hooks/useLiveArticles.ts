@@ -22,7 +22,9 @@ export function useLiveArticles({ feedFilter }: LiveArticlesOptions = {}) {
       articleRepo.getAll(feedFilter && feedFilter.length > 0 ? feedFilter : undefined),
       feedRepo.getSubscribed(),
     ]);
-    setArticles(allArticles);
+    // Articles from non-subscribed (exploration) feeds belong to Curated only
+    const subscribedIds = new Set(subscribedFeeds.map((f) => f.id));
+    setArticles(allArticles.filter((a) => subscribedIds.has(a.feedId)));
     setFeeds(subscribedFeeds);
     setIsLoading(false);
   }, [feedFilter?.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
