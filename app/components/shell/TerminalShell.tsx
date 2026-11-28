@@ -228,6 +228,7 @@ function ShellContent() {
           articleList={openArticle.articleList}
           listIndex={openArticle.listIndex}
           onClose={handleCloseArticle}
+          onSignal={handleArticleSignal}
           onOpenArticle={(id, idx) =>
             handleOpenArticle(id, idx, openArticle.articleList)
           }

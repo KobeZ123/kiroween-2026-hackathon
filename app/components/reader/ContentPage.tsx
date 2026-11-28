@@ -11,6 +11,7 @@ import { useKeyboard } from "@/lib/hooks/useKeyboard";
 import { ArticleRepo, CollectionRepo } from "@/lib/db";
 import type { Article, Feed } from "@/lib/db";
 import { getTelemetryCollector } from "@/lib/services/TelemetryCollector";
+import { sanitizeHtml } from "@/lib/sanitize";
 import { ReadingProgressBar } from "./ReadingProgressBar";
 
 interface ContentPageProps {
@@ -19,6 +20,8 @@ interface ContentPageProps {
   articleList?: string[];
   listIndex?: number;
   onClose: () => void;
+  /** Explicit feedback from B / L / X keys */
+  onSignal?: (type: "bookmark" | "more_like" | "less_like", articleId: string) => void | Promise<void>;
   onOpenArticle?: (articleId: string, listIndex: number) => void;
 }
 
@@ -27,6 +30,7 @@ export function ContentPage({
   articleList = [],
   listIndex = 0,
   onClose,
+  onSignal,
   onOpenArticle,
 }: ContentPageProps) {
   const { focusContext } = useFocus();
@@ -35,6 +39,14 @@ export function ContentPage({
   const [feed, setFeed] = useState<Feed | null>(null);
   const [progress, setProgress] = useState(0);
   const [isBookmarked, setIsBookmarked] = useState(false);
+  const [flash, setFlash] = useState<string | null>(null);
+  const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function showFlash(msg: string) {
+    setFlash(msg);
+    if (flashTimer.current) clearTimeout(flashTimer.current);
+    flashTimer.current = setTimeout(() => setFlash(null), 2500);
+  }
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const openedAtRef = useRef<number>(Date.now());
@@ -134,19 +146,19 @@ export function ContentPage({
         case "BOOKMARK": {
           await collectionRepo.add(articleId, "bookmark");
           setIsBookmarked(true);
-          // Stub: will trigger recommendation vector update in Task 8
-          console.log("[signal] BOOKMARK", articleId);
+          await onSignal?.("bookmark", articleId);
+          showFlash("> BOOKMARKED");
           break;
         }
 
         case "MORE_LIKE":
-          // Stub: implemented fully in Task 8
-          console.log("[signal] MORE_LIKE", articleId);
+          await onSignal?.("more_like", articleId);
+          showFlash("> NOTED: MORE LIKE THIS");
           break;
 
         case "LESS_LIKE":
-          // Stub: implemented fully in Task 8
-          console.log("[signal] LESS_LIKE", articleId);
+          await onSignal?.("less_like", articleId);
+          showFlash("> NOTED: LESS LIKE THIS");
           break;
 
         case "SAVE":
@@ -212,6 +224,14 @@ export function ContentPage({
             </span>
           )}
         </span>
+        <span
+          role="status"
+          aria-live="polite"
+          className="text-xs tracking-widest glow"
+          style={{ color: "var(--color-primary)" }}
+        >
+          {flash}
+        </span>
         <button
           onClick={close}
           className="text-xs tracking-wider"
@@ -263,7 +283,7 @@ export function ContentPage({
           className="prose-terminal text-sm"
           style={{ color: "var(--color-primary)", lineHeight: "var(--line-height-base)" }}
           dangerouslySetInnerHTML={{
-            __html: article.content || article.summary,
+            __html: sanitizeHtml(article.content || article.summary),
           }}
         />
 
