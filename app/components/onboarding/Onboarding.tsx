@@ -160,7 +160,7 @@ export function Onboarding({ onDone }: OnboardingProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center px-6"
+      className="absolute inset-0 z-50 flex flex-col items-center justify-center px-6"
       style={{ backgroundColor: "var(--color-bg)", color: "var(--color-primary)" }}
       role="dialog"
       aria-label="First-run setup"

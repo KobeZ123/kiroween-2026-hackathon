@@ -181,7 +181,7 @@ export function ContentPage({
   if (!article) {
     return (
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center"
+        className="absolute inset-0 z-50 flex items-center justify-center"
         style={{ backgroundColor: "var(--color-bg)" }}
       >
         <span style={{ color: "var(--color-dim)" }} className="text-sm tracking-wider">
@@ -205,7 +205,7 @@ export function ContentPage({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col"
+      className="absolute inset-0 z-50 flex flex-col"
       style={{ backgroundColor: "var(--color-bg)" }}
     >
       {/* Header */}

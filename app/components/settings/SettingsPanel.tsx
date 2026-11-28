@@ -136,8 +136,10 @@ export function SettingsPanel({ onClose }: SettingsPanelProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto py-8 px-4"
-      style={{ backgroundColor: "rgba(13, 26, 13, 0.95)" }}
+      className="absolute inset-0 z-50 flex items-start justify-center overflow-y-auto py-8 px-4"
+      style={{
+        backgroundColor: "color-mix(in srgb, var(--color-bg) 95%, transparent)",
+      }}
     >
       <div
         className="w-full max-w-lg border"

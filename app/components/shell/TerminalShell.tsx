@@ -192,8 +192,12 @@ function ShellContent() {
 
   return (
     <div
-      className="flex flex-col h-full select-none"
-      style={{ backgroundColor: "var(--color-bg)" }}
+      className="relative flex flex-col h-full select-none overflow-hidden border"
+      style={{
+        backgroundColor: "var(--color-bg)",
+        borderColor: "var(--color-border)",
+        boxShadow: "var(--glow-spread)",
+      }}
     >
       {/* Boot sequence — first run only */}
       {showBoot && (

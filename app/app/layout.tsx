@@ -21,7 +21,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${ibmPlexMono.variable} h-full`}>
-      <body className="h-full overflow-hidden">{children}</body>
+      {/* Page margin: the terminal window floats inside this padding */}
+      <body className="h-full overflow-hidden p-3 sm:p-6 lg:p-10">{children}</body>
     </html>
   );
 }
