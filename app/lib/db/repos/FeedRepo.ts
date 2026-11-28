@@ -19,10 +19,9 @@ export class FeedRepo {
   }
 
   async getSubscribed(): Promise<Feed[]> {
-    return this.db.feeds
-      .where("isSubscribed")
-      .equals(1) // Dexie stores boolean as 0/1
-      .toArray();
+    // Booleans are not valid IndexedDB keys, so an index lookup would miss
+    // every row. Filter in memory instead (the feeds table is small).
+    return this.db.feeds.filter((f) => f.isSubscribed === true).toArray();
   }
 
   async getAll(): Promise<Feed[]> {

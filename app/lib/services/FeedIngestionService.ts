@@ -1,4 +1,4 @@
-import { ArticleRepo, FeedRepo } from "@/lib/db";
+import { ArticleRepo, FeedRepo, FeedDirectoryRepo } from "@/lib/db";
 import type { Article } from "@/lib/db";
 import type { NormalizedFeedItem } from "@/app/api/feed/route";
 
@@ -18,6 +18,11 @@ function hashString(s: string): string {
 /** Derive a stable article ID from feedId + item guid */
 function articleId(feedId: string, guid: string): string {
   return hashString(`${feedId}::${guid}`);
+}
+
+/** Same id scheme the Subscriptions tab uses when subscribing */
+export function feedIdForUrl(url: string): string {
+  return btoa(url).replace(/[^a-z0-9]/gi, "").slice(0, 16);
 }
 
 /** Strip HTML tags to get plain text */
@@ -40,6 +45,7 @@ export type EmbedEnqueueFn = (id: string, text: string) => void;
 export class FeedIngestionService {
   private articleRepo = new ArticleRepo();
   private feedRepo = new FeedRepo();
+  private directoryRepo = new FeedDirectoryRepo();
   private pollingIntervals = new Map<string, ReturnType<typeof setInterval>>();
   /** Optional hook to enqueue articles for embedding after ingestion */
   public onNewArticles: EmbedEnqueueFn | null = null;
@@ -149,6 +155,48 @@ export class FeedIngestionService {
     await Promise.allSettled(
       feeds.map((f) => this.fetchAndIngest(f.id))
     );
+    await this.exploreSample().catch((e) =>
+      console.warn("[FeedIngestionService] explore failed:", e)
+    );
+  }
+
+  /**
+   * Fetch a few directory feeds the user does NOT follow so the Curated tab
+   * has outside content to recommend. The least recently fetched go first.
+   * These feeds are stored with isSubscribed=false and never show in Feed.
+   */
+  async exploreSample(count = 2): Promise<void> {
+    const [directory, feeds] = await Promise.all([
+      this.directoryRepo.getAll(),
+      this.feedRepo.getAll(),
+    ]);
+    const byUrl = new Map(feeds.map((f) => [f.url, f]));
+    const candidates = directory
+      .filter((d) => byUrl.get(d.url)?.isSubscribed !== true)
+      .sort(
+        (a, b) =>
+          (byUrl.get(a.url)?.lastFetchedAt ?? 0) -
+          (byUrl.get(b.url)?.lastFetchedAt ?? 0)
+      )
+      .slice(0, count);
+
+    for (const entry of candidates) {
+      let feed = byUrl.get(entry.url);
+      if (!feed) {
+        feed = {
+          id: feedIdForUrl(entry.url),
+          url: entry.url,
+          title: entry.title,
+          category: entry.category,
+          favicon: null,
+          subscribedAt: 0,
+          lastFetchedAt: null,
+          isSubscribed: false,
+        };
+        await this.feedRepo.create(feed);
+      }
+      await this.fetchAndIngest(feed.id);
+    }
   }
 }
 
