@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import Parser from "rss-parser";
+import { safeFetchText, SafeFetchError } from "@/lib/net/safeFetch";
 
 const parser = new Parser({
   customFields: {
@@ -50,7 +51,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const feed = await parser.parseURL(feedUrl);
+    const feed = await parser.parseString(await safeFetchText(feedUrl));
 
     const normalized: NormalizedFeed = {
       title: feed.title ?? "Untitled Feed",
@@ -78,6 +79,9 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (err) {
+    if (err instanceof SafeFetchError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
     console.error("[/api/feed] upstream fetch failed:", err);
     return NextResponse.json(
       { error: "Failed to fetch or parse the feed. The URL may not be a valid RSS/Atom feed." },
