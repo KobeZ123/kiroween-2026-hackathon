@@ -33,6 +33,7 @@ export class RecommendationEngine {
    * Returns the number of items written.
    */
   async run(): Promise<number> {
+    await this.interestProfile.seedFromArticles();
     const [candidates, topicVectors, profile, subscribedFeeds, directory] =
       await Promise.all([
         this.getCandidates(),

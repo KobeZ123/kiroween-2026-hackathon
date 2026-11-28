@@ -1,5 +1,5 @@
-import { UserProfileRepo, FeedDirectoryRepo } from "@/lib/db";
-import { momentumUpdate, normalize } from "./math";
+import { UserProfileRepo, FeedDirectoryRepo, ArticleRepo, FeedRepo } from "@/lib/db";
+import { centroid, momentumUpdate, normalize } from "./math";
 import type { ExplicitSignal } from "@/lib/db";
 
 /**
@@ -64,6 +64,37 @@ export class UserInterestProfile {
     const newWeight = Math.max(0, currentWeight + weightDelta);
 
     await this.profileRepo.setInterestVector(topicKey, updated, newWeight);
+  }
+
+  /**
+   * Cold start: for each onboarding topic with no learned vector yet, use the
+   * centroid of embedded articles from feeds in that category.
+   * Returns the number of topics seeded.
+   */
+  async seedFromArticles(): Promise<number> {
+    const profile = await this.profileRepo.getOrCreate();
+    const pending = (profile.seedTopics ?? []).filter(
+      (t) => !profile.interestVectors[t]
+    );
+    if (pending.length === 0) return 0;
+
+    const [feeds, articles] = await Promise.all([
+      new FeedRepo().getAll(),
+      new ArticleRepo().getAll(),
+    ]);
+    const categoryByFeed = new Map(feeds.map((f) => [f.id, f.category as string]));
+    let seeded = 0;
+    for (const topic of pending) {
+      const vecs = articles
+        .filter((a) => a.embedding && categoryByFeed.get(a.feedId) === topic)
+        .map((a) => a.embedding as number[]);
+      const c = centroid(vecs);
+      if (c) {
+        await this.profileRepo.setInterestVector(topic, c, 1);
+        seeded++;
+      }
+    }
+    return seeded;
   }
 
   async getTopics(): Promise<TopicSummary[]> {

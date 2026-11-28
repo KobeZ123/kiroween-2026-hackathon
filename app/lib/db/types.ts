@@ -72,6 +72,9 @@ export interface UserProfile {
   telemetryEnabled: boolean;
   /** 0.0–1.0, portion of curated that is exploratory. Default 0.2 */
   diversityRatio: number;
+  /** Topics chosen during onboarding; seeded into vectors once articles are embedded */
+  seedTopics?: string[];
+  onboardedAt?: number;
   updatedAt: number;
 }
 

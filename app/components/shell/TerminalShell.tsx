@@ -12,6 +12,7 @@ import { CuratedFeed } from "@/components/curated/CuratedFeed";
 import { LiveFeed } from "@/components/feed/LiveFeed";
 import { SubscriptionsTab } from "@/components/subscriptions/SubscriptionsTab";
 import { CollectionTab } from "@/components/collection/CollectionTab";
+import { Onboarding } from "@/components/onboarding/Onboarding";
 import { ContentPage } from "@/components/reader/ContentPage";
 import { SettingsPanel } from "@/components/settings/SettingsPanel";
 import { applyAppearance, loadAppearance } from "@/lib/settings/appearance";
@@ -31,6 +32,7 @@ function ShellContent() {
 
   const [showBoot, setShowBoot] = useState(false);
   const [bootChecked, setBootChecked] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [openArticle, setOpenArticle] = useState<OpenArticleState | null>(null);
 
@@ -63,9 +65,17 @@ function ShellContent() {
   function handleBootComplete() {
     initializeUserProfile().then(() => {
       setShowBoot(false);
-      setBootChecked(true);
-      getFeedIngestionService().startPolling();
+      setShowOnboarding(true);
+      setFocusContext("BOOT");
     });
+  }
+
+  function handleOnboardingDone() {
+    setShowOnboarding(false);
+    setBootChecked(true);
+    setActiveTab("feed");
+    setFocusContext("FEED_LIST");
+    getFeedIngestionService().startPolling();
   }
 
   // Sync tab → focus context
@@ -192,6 +202,8 @@ function ShellContent() {
           onComplete={handleBootComplete}
         />
       )}
+
+      {showOnboarding && <Onboarding onDone={handleOnboardingDone} />}
 
       <StatusBar
         systemMessage={systemMessage}
