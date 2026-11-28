@@ -29,7 +29,7 @@ export function ContentPage({
   onClose,
   onOpenArticle,
 }: ContentPageProps) {
-  const { pushContext, popContext } = useFocus();
+  const { focusContext } = useFocus();
 
   const [article, setArticle] = useState<Article | null>(null);
   const [feed, setFeed] = useState<Feed | null>(null);
@@ -66,12 +66,6 @@ export function ContentPage({
     fired80Ref.current = false;
     telemetry.record(articleId, "open");
   }, [articleId]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Set focus context to CONTENT_PAGE
-  useEffect(() => {
-    pushContext("CONTENT_PAGE");
-    return () => popContext();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Scroll progress tracking
   function handleScroll() {
@@ -111,6 +105,9 @@ export function ContentPage({
 
   const handleAction = useCallback(
     async (action: { type: string }) => {
+      // Only handle keys when this page is the active focus context
+      if (focusContext !== "CONTENT_PAGE") return;
+
       switch (action.type) {
         case "BACK":
           await close();
@@ -163,7 +160,7 @@ export function ContentPage({
           break;
       }
     },
-    [article, articleId, progress, listIndex, articleList, onOpenArticle] // eslint-disable-line react-hooks/exhaustive-deps
+    [article, articleId, focusContext, progress, listIndex, articleList, onOpenArticle] // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
