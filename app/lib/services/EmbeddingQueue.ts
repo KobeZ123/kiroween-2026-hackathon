@@ -74,6 +74,15 @@ export class EmbeddingQueue {
     return this.worker;
   }
 
+  /**
+   * Eagerly start the worker and begin loading the model,
+   * without needing an item in the queue.
+   */
+  startWorker(): void {
+    if (typeof window === "undefined") return;
+    this.getWorker(); // instantiates the worker; model load begins in worker's own init
+  }
+
   /** Add an article to the embedding backlog */
   enqueue(id: string, text: string): void {
     if (typeof window === "undefined") return;

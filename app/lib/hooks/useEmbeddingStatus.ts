@@ -75,6 +75,10 @@ export function useEmbeddingStatus(): EmbeddingStatus {
 
     queue.onStatus = handleStatus;
 
+    // Eagerly start the worker so model loading begins immediately,
+    // even before any articles are available to embed.
+    queue.startWorker();
+
     // Start the queue (loads model in background)
     setStatus({ phase: "loading_model", modelProgress: 0, queueLength: 0 });
 
