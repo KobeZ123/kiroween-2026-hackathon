@@ -46,6 +46,21 @@ export function LiveFeed({ onOpenArticle }: LiveFeedProps) {
     setCursorIdx(0);
   }, [page]);
 
+  // Keep the cursor on the same article when new items push the list down
+  const cursorIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    const id = cursorIdRef.current;
+    if (!id) return;
+    const g = articles.findIndex((a) => a.id === id);
+    if (g >= 0 && Math.floor(g / PAGE_SIZE) === page && g % PAGE_SIZE !== cursorIdx) {
+      setCursorIdx(g % PAGE_SIZE);
+    }
+  }, [articles]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    cursorIdRef.current = pageArticles[cursorIdx]?.id ?? null;
+  }, [cursorIdx, page, articles]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Scroll cursor into view
   useEffect(() => {
     const el = containerRef.current?.querySelector(

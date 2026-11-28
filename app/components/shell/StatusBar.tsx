@@ -39,6 +39,8 @@ export function StatusBar({ systemMessage, onOpenSettings }: StatusBarProps) {
       {/* Center: system message */}
       {systemMessage && (
         <span
+          role="status"
+          aria-live="polite"
           className="text-xs tracking-wider hidden sm:block"
           style={{ color: "var(--color-dim)" }}
         >
