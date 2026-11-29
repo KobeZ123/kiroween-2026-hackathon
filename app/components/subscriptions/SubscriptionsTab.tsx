@@ -47,7 +47,7 @@ export function SubscriptionsTab() {
     return feeds;
   }
 
-  async function search(q: string) {
+  async function search(q: string, resetCursor = true) {
     const [entries, feeds] = await Promise.all([
       directoryRepo.search(q),
       feedRepo.getAll(),
@@ -71,13 +71,34 @@ export function SubscriptionsTab() {
     });
 
     setResults(mapped);
-    setCursorIdx(0);
+    if (resetCursor) setCursorIdx(0);
+    else setCursorIdx((i) => Math.min(i, Math.max(0, mapped.length - 1)));
   }
 
   useEffect(() => {
     loadSubscribed();
     search("");
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // All tabs mount at startup, so subscriptions made elsewhere (onboarding,
+  // settings import) would otherwise never show here. Reload whenever this tab
+  // gains focus, without disturbing the cursor while the user is in the list.
+  useEffect(() => {
+    if (focusContext === "SUBSCRIPTIONS") {
+      loadSubscribed();
+      search(query);
+    }
+  }, [focusContext]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Also refresh when feeds are added or updated in the background
+  useEffect(() => {
+    function onFeedUpdated() {
+      loadSubscribed();
+      search(query, false);
+    }
+    window.addEventListener("feed:updated", onFeedUpdated);
+    return () => window.removeEventListener("feed:updated", onFeedUpdated);
+  }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     search(query);
@@ -412,7 +433,7 @@ export function SubscriptionsTab() {
                 </span>
 
                 {/* Feed info */}
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-0 flex flex-wrap items-baseline gap-x-4 gap-y-1">
                   <span
                     className="text-sm"
                     style={{ color: "var(--color-primary)" }}
@@ -420,7 +441,7 @@ export function SubscriptionsTab() {
                     {result.entry.title}
                   </span>
                   <span
-                    className="text-xs ml-2"
+                    className="text-xs tracking-wider"
                     style={{ color: "var(--color-dim)" }}
                   >
                     {result.entry.category.toUpperCase()}

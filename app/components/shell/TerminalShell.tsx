@@ -180,8 +180,9 @@ function ShellContent() {
     ),
   };
 
-  // Blank screen until first-run check completes
-  if (!bootChecked && !showBoot) {
+  // Blank screen until first-run check completes. Boot and onboarding both
+  // run before bootChecked is set, so neither may be hidden by this guard.
+  if (!bootChecked && !showBoot && !showOnboarding) {
     return (
       <div
         className="fixed inset-0"

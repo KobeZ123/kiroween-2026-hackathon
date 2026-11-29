@@ -25,10 +25,11 @@
 /* ─────────────────────────────────────────────────────────────
    Base reset & body
    ───────────────────────────────────────────────────────────── */
+/* NOTE: do not reset margin/padding here. Tailwind's preflight already does,
+   inside a CSS layer. An unlayered `* { margin: 0; padding: 0 }` outranks every
+   layered Tailwind utility and silently disables all p-*, m-*, px-*, etc. */
 *, *::before, *::after {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
 }
 
 html, body {
@@ -154,4 +155,64 @@ body::after {
    ───────────────────────────────────────────────────────────── */
 html[data-scanlines="off"] body::after {
   display: none;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Article body (feed HTML rendered in the reader)
+   Tailwind preflight strips spacing, bullets and heading sizes,
+   so restore readable defaults for untrusted feed content.
+   ───────────────────────────────────────────────────────────── */
+.prose-terminal > * + * {
+  margin-top: 1.25em;
+}
+.prose-terminal h1,
+.prose-terminal h2,
+.prose-terminal h3,
+.prose-terminal h4 {
+  font-weight: 700;
+  line-height: 1.3;
+  margin-top: 2em;
+  color: var(--color-primary);
+}
+.prose-terminal h1 { font-size: 1.4em; }
+.prose-terminal h2 { font-size: 1.25em; }
+.prose-terminal h3 { font-size: 1.1em; }
+.prose-terminal ul,
+.prose-terminal ol {
+  padding-left: 1.75em;
+}
+.prose-terminal ul { list-style: disc; }
+.prose-terminal ol { list-style: decimal; }
+.prose-terminal li + li {
+  margin-top: 0.4em;
+}
+.prose-terminal a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-terminal blockquote {
+  border-left: 2px solid var(--color-border);
+  padding-left: 1.25em;
+  color: var(--color-dim);
+}
+.prose-terminal pre,
+.prose-terminal code {
+  font-family: var(--font-mono);
+}
+.prose-terminal pre {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  padding: 1em;
+}
+.prose-terminal img,
+.prose-terminal video,
+.prose-terminal iframe {
+  max-width: 100%;
+  height: auto;
+}
+.prose-terminal hr {
+  border-color: var(--color-border);
+  margin-top: 2em;
+  margin-bottom: 2em;
 }
